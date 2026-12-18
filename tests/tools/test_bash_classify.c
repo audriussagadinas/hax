@@ -86,6 +86,83 @@ int main(void)
     expect_not_exploration("git log --output=log.txt");
     expect_not_exploration("git diff --output patch.diff");
     expect_not_exploration("git show -o out HEAD");
+
+    /* jj: read-only subcommands read as exploration. */
+    expect_exploration("jj status");
+    expect_exploration("jj st");
+    expect_exploration("jj log -r '::@' --limit 10");
+    expect_exploration("jj diff --stat");
+    expect_exploration("jj show @-");
+    expect_exploration("jj evolog");
+    expect_exploration("jj root");
+    expect_exploration("jj op log");
+    expect_exploration("jj operation show abc");
+    expect_exploration("jj file show foo.c");
+    expect_exploration("jj bookmark list");
+    expect_exploration("jj b list");
+    expect_exploration("jj config get user.name");
+    expect_exploration("jj workspace root");
+    expect_exploration("jj git root");
+    expect_exploration("jj -R ~/repo log");
+    expect_exploration("jj --config ui.color=always log");
+    expect_exploration("jj log | head -20");
+
+    /* jj: mutating subcommands fall through. */
+    expect_not_exploration("jj");
+    expect_not_exploration("jj -R ~/repo"); /* no subcommand */
+    expect_not_exploration("jj new");
+    expect_not_exploration("jj commit -m x");
+    expect_not_exploration("jj rebase -s @ -d main");
+    expect_not_exploration("jj squash");
+    expect_not_exploration("jj abandon");
+    expect_not_exploration("jj edit @-");
+    expect_not_exploration("jj bookmark create x");
+    expect_not_exploration("jj file track foo.c");
+    expect_not_exploration("jj op restore abc");
+    expect_not_exploration("jj config set ui.color always");
+    expect_not_exploration("jj git push");
+    expect_not_exploration("jj resolve");
+    expect_not_exploration("jj log && jj new");
+
+    /* gh: built-in read-only subcommands are exploration. */
+    expect_exploration("gh status");
+    expect_exploration("gh pr list");
+    expect_exploration("gh pr view 123 --comments");
+    expect_exploration("gh pr checks 123");
+    expect_exploration("gh issue view 42");
+    expect_exploration("gh run view 1234 --log");
+    expect_exploration("gh release view v1.0");
+    expect_exploration("gh workflow view ci.yml");
+    expect_exploration("gh repo view");
+    expect_exploration("gh search code 'needle'");
+    expect_exploration("gh auth status");
+    expect_exploration("gh -R cli/cli pr list --limit 5");
+    expect_exploration("gh --repo cli/cli issue view 1");
+    expect_exploration("gh pr list | head -20");
+
+    /* gh: mutating commands, aliases, extensions, and `gh api` fall through. */
+    expect_not_exploration("gh");
+    expect_not_exploration("gh -R cli/cli"); /* no subcommand */
+    expect_not_exploration("gh pr create");
+    expect_not_exploration("gh pr merge 1");
+    expect_not_exploration("gh pr checkout 1");
+    expect_not_exploration("gh pr comment 1 -b x");
+    expect_not_exploration("gh issue create");
+    expect_not_exploration("gh run cancel 1");
+    expect_not_exploration("gh workflow run ci.yml");
+    expect_not_exploration("gh release create v1.0");
+    expect_not_exploration("gh repo clone owner/repo");
+    expect_not_exploration("gh api repos/owner/repo");
+    expect_not_exploration("gh api --method POST repos/owner/repo");
+    expect_not_exploration("gh api -X PATCH repos/owner/repo");
+    expect_not_exploration("gh config set editor vim");
+    expect_not_exploration("gh auth login");
+    expect_not_exploration("gh auth token"); /* prints a secret */
+    expect_not_exploration("gh alias set co 'pr checkout'");
+    expect_not_exploration("gh co 123");        /* alias, not a built-in name */
+    expect_not_exploration("gh foo-extension"); /* extension */
+    expect_not_exploration("gh pr view 1 && gh pr merge 1");
+
     expect_not_exploration("rm foo");
     expect_not_exploration("cargo build");
     expect_not_exploration("cargo test");

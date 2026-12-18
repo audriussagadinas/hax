@@ -59,6 +59,9 @@ notes (see [docs/releasing.md](docs/releasing.md)).
   still opens in full.
 - Markdown quotes dim their `>` markers, and a long quoted line wraps under its text rather than
   back to the line start.
+- Read-only `jj` and `gh` commands share the quiet collapsed display of read-only `git` commands
+  instead of printing their output in the conversation. Mutating commands and `gh api` are
+  unchanged.
 
 ### Fixed
 

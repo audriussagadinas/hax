@@ -569,17 +569,6 @@ static int sed_edits_in_place(const char *body, const char *segment_end)
     return 0;
 }
 
-/* Subcommands with mutating modes of their own, such as `reflog expire`, are left out. */
-static int is_read_only_git_subcommand(const char *subcommand)
-{
-    static const char *const names[] = {
-        "grep",     "ls-files", "ls-tree",  "log",       "show",
-        "diff",     "status",   "blame",    "rev-parse", "describe",
-        "shortlog", "cat-file", "rev-list", "show-ref",  "for-each-ref",
-    };
-    return NAME_IN_LIST(names, subcommand);
-}
-
 /* The diff family accepts `--output=<file>`; `-o` is not a git option, so rejecting it is
  * harmless. */
 static int git_subcommand_writes(const char *subcommand, const char *arguments,
@@ -589,30 +578,127 @@ static int git_subcommand_writes(const char *subcommand, const char *arguments,
     return NAME_IN_LIST(diff_family, subcommand) && has_output_option(arguments, segment_end);
 }
 
-/* Global options precede the subcommand; the listed ones consume a separate value token. */
-static enum command_class classify_git(const char *body, const char *segment_end)
+/* A bare pattern matches the subcommand word alone; a `command subcommand` pattern needs both
+ * words. Unknown names, aliases, extensions, and `gh api` stay verbose. */
+static int words_in_list(const char *const *patterns, size_t pattern_count, const char *first,
+                         const char *second)
 {
-    static const char *const value_options[] = {"-C", "-c", "--git-dir", "--work-tree",
-                                                "--namespace"};
+    for (size_t i = 0; i < pattern_count; i++) {
+        const char *pattern = patterns[i];
+        const char *space = strchr(pattern, ' ');
+        if (!space) {
+            if (strcmp(pattern, first) == 0)
+                return 1;
+            continue;
+        }
+        size_t command_len = (size_t)(space - pattern);
+        if (second && strncmp(pattern, first, command_len) == 0 && first[command_len] == '\0' &&
+            strcmp(space + 1, second) == 0)
+            return 1;
+    }
+    return 0;
+}
+
+typedef int (*subcommand_writes_fn)(const char *subcommand, const char *arguments,
+                                    const char *segment_end);
+
+/* Skip global options, then judge the positional words against `read_only`; `writes`, when given,
+ * vetoes a spelling whose options write a file. */
+static enum command_class
+classify_subcommand_cli(const char *body, const char *segment_end, const char *const *value_options,
+                        size_t value_option_count, const char *const *read_only,
+                        size_t read_only_count, subcommand_writes_fn writes)
+{
     const char *cursor = skip_command_word(body, segment_end);
-    while (cursor < segment_end) {
+    char *words[2] = {0};
+    const char *arguments = segment_end;
+    while (cursor < segment_end && (!words[0] || !words[1])) {
         char *token = take_word(cursor, segment_end, &cursor);
         if (!token)
-            return COMMAND_UNKNOWN;
-        if (token[0] != '-') {
-            int reads = is_read_only_git_subcommand(token) &&
-                        !git_subcommand_writes(token, cursor, segment_end);
-            free(token);
-            return reads ? COMMAND_EXPLORATION : COMMAND_UNKNOWN;
+            break;
+        if (token[0] != '-' || token[1] == '\0') {
+            if (!words[0])
+                arguments = cursor;
+            words[words[0] ? 1 : 0] = token;
+            continue;
         }
-        int takes_value = NAME_IN_LIST(value_options, token);
+        int takes_value = name_in_list(value_options, value_option_count, token) != 0;
         free(token);
         if (takes_value) {
             char *value = take_word(cursor, segment_end, &cursor);
             free(value);
         }
     }
-    return COMMAND_UNKNOWN;
+    int reads = words[0] && words_in_list(read_only, read_only_count, words[0], words[1]) &&
+                !(writes && writes(words[0], arguments, segment_end));
+    free(words[0]);
+    free(words[1]);
+    return reads ? COMMAND_EXPLORATION : COMMAND_UNKNOWN;
+}
+
+/* Subcommands with mutating modes of their own, such as `reflog expire`, are left out. */
+static enum command_class classify_git(const char *body, const char *segment_end)
+{
+    static const char *const value_options[] = {"-C", "-c", "--git-dir", "--work-tree",
+                                                "--namespace"};
+    static const char *const read_only[] = {
+        "grep",     "ls-files", "ls-tree",  "log",       "show",
+        "diff",     "status",   "blame",    "rev-parse", "describe",
+        "shortlog", "cat-file", "rev-list", "show-ref",  "for-each-ref",
+    };
+    return classify_subcommand_cli(body, segment_end, value_options,
+                                   sizeof(value_options) / sizeof(value_options[0]), read_only,
+                                   sizeof(read_only) / sizeof(read_only[0]), git_subcommand_writes);
+}
+
+static enum command_class classify_jj(const char *body, const char *segment_end)
+{
+    static const char *const value_options[] = {"-R",      "--repository", "--at-operation",
+                                                "--color", "--config",     "--config-file"};
+    static const char *const read_only[] = {
+        "diff",
+        "evolog",
+        "interdiff",
+        "log",
+        "root",
+        "show",
+        "st",
+        "status",
+        "op diff",
+        "op log",
+        "op show",
+        "operation diff",
+        "operation log",
+        "operation show",
+        "file show",
+        "file list",
+        "file search",
+        "bookmark list",
+        "b list",
+        "config get",
+        "config list",
+        "config path",
+        "workspace root",
+        "git root",
+    };
+    return classify_subcommand_cli(body, segment_end, value_options,
+                                   sizeof(value_options) / sizeof(value_options[0]), read_only,
+                                   sizeof(read_only) / sizeof(read_only[0]), NULL);
+}
+
+static enum command_class classify_gh(const char *body, const char *segment_end)
+{
+    static const char *const value_options[] = {"-R", "--repo", "--hostname"};
+    static const char *const read_only[] = {
+        "status",      "pr checks",    "pr diff",      "pr list",       "pr status",
+        "pr view",     "issue list",   "issue status", "issue view",    "run list",
+        "run view",    "release list", "release view", "workflow list", "workflow view",
+        "repo view",   "search code",  "search prs",   "search repos",  "search issues",
+        "auth status", "config get",   "config list",  "gist list",     "gist view",
+    };
+    return classify_subcommand_cli(body, segment_end, value_options,
+                                   sizeof(value_options) / sizeof(value_options[0]), read_only,
+                                   sizeof(read_only) / sizeof(read_only[0]), NULL);
 }
 
 static int known_command_writes(const char *command, const char *body, const char *segment_end)
@@ -661,6 +747,10 @@ static enum command_class classify_segment(const char *segment, const char *segm
         classification = COMMAND_INERT;
     } else if (strcmp(command, "git") == 0) {
         classification = classify_git(body, segment_end);
+    } else if (strcmp(command, "jj") == 0) {
+        classification = classify_jj(body, segment_end);
+    } else if (strcmp(command, "gh") == 0) {
+        classification = classify_gh(body, segment_end);
     } else if (classification != COMMAND_UNKNOWN) {
         if (known_command_writes(command, body, segment_end)) {
             classification = COMMAND_UNKNOWN;
