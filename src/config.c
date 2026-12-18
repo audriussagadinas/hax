@@ -81,7 +81,7 @@ static const struct config_setting REGISTRY[] = {
     {.key = "tint", .env_var = "HAX_TINT", .default_value = "teal",
      .description = "Identity tint for model output; an active preset's own tint wins until set "
                     "here. Ignored by the ansi and off themes",
-     .choices = "teal|violet|rose|sage", .editable = 1},
+     .choices = "teal|blue|violet|rose|sage", .editable = 1},
 
     /* behavior */
     {.key = "keep_awake", .env_var = "HAX_KEEP_AWAKE", .default_value = "1",

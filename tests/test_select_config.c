@@ -585,7 +585,7 @@ static void test_tint_choices_list_tints(void)
 {
     struct completion choices = {0};
     select_tint_choices(&choices);
-    expect_choices(&choices, (const char *const[]){"teal", "violet", "rose", "sage", NULL});
+    expect_choices(&choices, (const char *const[]){"teal", "blue", "violet", "rose", "sage", NULL});
     completion_free(&choices);
 }
 

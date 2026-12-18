@@ -4,7 +4,7 @@
 #   HAX_THEME=light HAX_PROVIDER=mock HAX_MOCK_SCRIPT=scripts/mock/theme.txt build/hax
 #   HAX_TINT=violet HAX_PROVIDER=mock HAX_MOCK_SCRIPT=scripts/mock/theme.txt build/hax
 #
-# Repeat with dark/light/ansi/off themes and violet/rose/sage tints. The prompt
+# Repeat with dark/light/ansi/off themes and blue/violet/rose/sage tints. The prompt
 # and typed message cover the accent role. Error and warning roles require a
 # deliberate runtime error and are not emitted by this fixture.
 
@@ -34,5 +34,5 @@ tool bash {"command":"rm -rf {{CWD}}/.hax-themedemo"}
 end-turn
 
 # Turn 6: end the chain.
-text Done. Re-run under `HAX_THEME=dark`, `light`, `ansi`, or `off` to compare — the picker arrow (`/model`) and transcript user text (ctrl-t) also carry the accent role. Re-run under `HAX_TINT=violet`, `rose`, or `sage` to check that only the headings, `code_inline`, fence bodies, and underlined links above move hue, while the `[bash]` tags, gutter strips, diff colors, and the prompt marker stay exactly where they were.
+text Done. Re-run under `HAX_THEME=dark`, `light`, `ansi`, or `off` to compare — the picker arrow (`/model`) and transcript user text (ctrl-t) also carry the accent role. Re-run under `HAX_TINT=blue`, `violet`, `rose`, or `sage` to check that only the headings, `code_inline`, fence bodies, and underlined links above move hue, while the `[bash]` tags, gutter strips, diff colors, and the prompt marker stay exactly where they were.
 end-turn

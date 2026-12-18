@@ -13,7 +13,7 @@ static const enum theme_role TINTED_ROLES[] = {THEME_STANCE, THEME_CODE_INLINE, 
 static const enum theme_role FIXED_ROLES[] = {THEME_ACCENT, THEME_CHROME, THEME_CHROME_DIM,
                                               THEME_ADD,    THEME_REMOVE, THEME_OK,
                                               THEME_ERROR,  THEME_WARN};
-static const char *const TINT_NAMES[] = {"teal", "violet", "rose", "sage"};
+static const char *const TINT_NAMES[] = {"teal", "blue", "violet", "rose", "sage"};
 
 static void expect_all_roles_defined(void)
 {

@@ -186,7 +186,7 @@ Preset fields:
 | `effort` | Optional provider-specific reasoning effort. |
 | `system_prompt` | Replace the built-in base prompt. Prefer appending unless replacement is required. |
 | `system_prompt_append` | Add role-specific instructions after the base prompt. |
-| `tint` | `teal`, `violet`, `rose`, or `sage`. |
+| `tint` | `teal`, `blue`, `violet`, `rose`, or `sage`. |
 | `description` | Human-readable purpose. Required for the preset to be offered to the model as a delegation target. |
 
 `system_prompt` and `system_prompt_append` accept `@path`; relative paths resolve from the hax config
@@ -240,7 +240,7 @@ provider-dependent.
 | `notify` | `HAX_NOTIFY` | `auto` | How hax calls you back when work ends while you are away: the bell (`auto`), a desktop notification (`osc9`), or nothing (`off`); `bel` rings every time. See [Terminal notifications](./usage.md#terminal-notifications). |
 | `program_status` | `HAX_PROGRAM_STATUS` | `auto` | Tell the terminal whether hax is working, waiting for you, done, or failed. `auto` skips terminals that would print the reports. |
 | `theme` | `HAX_THEME` | `auto` | `auto`, `dark`, `light`, `ansi`, or `off`. |
-| `tint` | `HAX_TINT` | `teal` | Model-output tint: `teal`, `violet`, `rose`, or `sage`. |
+| `tint` | `HAX_TINT` | `teal` | Model-output tint: `teal`, `blue`, `violet`, `rose`, or `sage`. |
 | `keep_awake` | `HAX_KEEP_AWAKE` | on | Best-effort idle-sleep inhibition while a turn runs. |
 | `compact.auto` | `HAX_COMPACT_AUTO` | on | Automatically summarize the conversation near the context limit. |
 | `compact.threshold` | `HAX_COMPACT_THRESHOLD` | `85` | Context percentage that triggers automatic compaction. It triggers sooner when needed to keep 16k tokens, or a quarter of a small window, free. |

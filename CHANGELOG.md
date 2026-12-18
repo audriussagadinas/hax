@@ -9,6 +9,8 @@ notes (see [docs/releasing.md](docs/releasing.md)).
 
 ### Added
 
+- A new `blue` model-output tint is available in dark and light themes via the `tint` setting and
+  presets.
 - Terminals that show program status (OSC 7501) now see whether hax is working, waiting for you,
   done, or failed, and can mark the tab that needs you. The new `program_status` setting turns this
   off.

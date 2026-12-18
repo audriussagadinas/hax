@@ -32,9 +32,9 @@ const char *theme_close(enum theme_role role);
  * changing the current theme. */
 int theme_set(const char *name);
 
-/* Select teal, violet, rose, or sage by case-insensitive name. Tints affect only the stance and
- * Markdown roles, and do not apply to the ansi or off themes. The initial tint is "teal". Return 0
- * on success or -1 without changing the current tint. */
+/* Select teal, blue, violet, rose, or sage by case-insensitive name. Tints affect only the stance
+ * and Markdown roles, and do not apply to the ansi or off themes. The initial tint is "teal".
+ * Return 0 on success or -1 without changing the current tint. */
 int theme_tint_set(const char *name);
 
 /* Apply the configured theme and tint. An invalid value falls back to "auto" or "teal"; repeated

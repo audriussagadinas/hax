@@ -121,6 +121,23 @@ struct tint {
 static const struct tint TINTS[] = {
     {.name = "teal"},
     {
+        .name = "blue",
+        .dark_opens = {
+            [THEME_STANCE]      = FG256(69),
+            [THEME_CODE_INLINE] = FG256(69),
+            [THEME_CODE_BLOCK]  = FG256(63),
+            [THEME_HEADING]     = ANSI_BOLD FG256(69),
+            [THEME_LINK]        = LINK256(63),
+        },
+        .light_opens = {
+            [THEME_STANCE]      = FG256(26),
+            [THEME_CODE_INLINE] = FG256(26),
+            [THEME_CODE_BLOCK]  = FG256(26),
+            [THEME_HEADING]     = ANSI_BOLD FG256(26),
+            [THEME_LINK]        = LINK256(26),
+        },
+    },
+    {
         .name = "violet",
         .dark_opens = {
             [THEME_STANCE]      = FG256(140),
@@ -317,7 +334,7 @@ static void apply_tint(const char *tint)
     if (theme_tint_set(tint) != 0) {
         theme_tint_set("teal");
         if (invalid_value_changed(&last_invalid_tint, tint))
-            hax_warn("unknown tint '%s' (expected teal, violet, rose, or sage)", tint);
+            hax_warn("unknown tint '%s' (expected teal, blue, violet, rose, or sage)", tint);
     }
 }
 
